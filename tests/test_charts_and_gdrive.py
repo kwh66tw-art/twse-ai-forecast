@@ -79,13 +79,17 @@ def test_generate_all_charts_single_and_multi_week(tmp_path: Path) -> None:
     # 情境一：單週基期、尚無到期結算
     summary_w1 = summarize_monthly_audit([r1], [], taiex, etf)
     out_w1 = generate_all_charts(charts_dir=tmp_path / "charts_w1", records=[r1], audit_summary=summary_w1)
-    assert set(out_w1.keys()) == {"horizons", "performance", "scorecard"}
+    assert set(out_w1.keys()) == {"horizons", "performance", "scorecard", "probability_trends"}
     for p in out_w1.values():
         assert p.exists()
         assert p.read_bytes()[:4] == b"\x89PNG"
 
-    # 情境二：多週淨值變化 + 已到期結算計分卡
+    # 情境二：多週淨值變化、機率變化趨勢 + 已到期結算計分卡
     r2 = _mock_record("2026-W49", "2026-12-01", 40800.0, 0.55)
+    for s in HORIZONS:
+        r2["ai_forecast"]["horizons"][s.key]["prob_up"] = 0.40
+        r2["ai_forecast"]["horizons"][s.key]["prob_flat"] = 0.25
+        r2["ai_forecast"]["horizons"][s.key]["prob_down"] = 0.35
     etf_multi = MarketSeries("0050.TW", [
         OHLCVBar("2026-11-24", 100, 101, 99, 100, 100, 100),
         OHLCVBar("2026-12-01", 102, 103, 101, 102, 102, 100),
@@ -108,6 +112,7 @@ def test_generate_all_charts_single_and_multi_week(tmp_path: Path) -> None:
     }]
     summary_multi = summarize_monthly_audit([r1, r2], settled, taiex, etf_multi)
     out_m = generate_all_charts(charts_dir=tmp_path / "charts_m", records=[r1, r2], audit_summary=summary_multi)
+    assert set(out_m.keys()) == {"horizons", "performance", "scorecard", "probability_trends"}
     for p in out_m.values():
         assert p.exists()
         assert p.read_bytes()[:4] == b"\x89PNG"
@@ -126,11 +131,12 @@ def test_gdrive_sync_upsert_and_missing_env(tmp_path: Path, monkeypatch: pytest.
     charts_dir = paths.dashboard_html.parent / "charts"
     charts_dir.mkdir(parents=True, exist_ok=True)
     (charts_dir / "horizons_forecast.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+    (charts_dir / "probability_trends.png").write_bytes(b"\x89PNG\r\n\x1a\n")
     paths.dashboard_html.write_text("<html></html>", encoding="utf-8")
     paths.ledger_jsonl.write_text("{}\n", encoding="utf-8")
 
     targets = collect_sync_targets(paths)
-    assert len(targets) == 5
+    assert len(targets) == 6
 
     # Mock Transport：模擬第一個檔案已存在（觸發 PATCH 更新），其餘不存在（觸發 POST 建立）
     requests_seen: list[tuple[str, str]] = []
@@ -159,8 +165,9 @@ def test_gdrive_sync_upsert_and_missing_env(tmp_path: Path, monkeypatch: pytest.
             http_client=mock_client,
         )
 
-    assert len(results) == 5
+    assert len(results) == 6
     actions = {r.drive_name: r.action for r in results}
     assert actions["台股預測週報_2026-W48"] == "updated"
     assert actions["01_五週期預測機率與點位通道.png"] == "created"
+    assert actions["04_各週期漲盤跌機率每週趨勢.png"] == "created"
     assert actions["台股預測互動儀表板.html"] == "created"

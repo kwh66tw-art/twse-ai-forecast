@@ -75,6 +75,108 @@ def _build_equity_svg(curve: list[dict[str, Any]]) -> str:
     )
 
 
+def _build_prob_trend_svg(records: list[dict[str, Any]], horizon_key: str) -> tuple[str, str]:
+    """繪製單一週期的每週「上漲／盤整／下跌」機率變化原生 SVG 折線圖與較上週增減摘要。"""
+    if not records:
+        return '<div class="empty-chart">尚無歷史預測紀錄。</div>', ""
+
+    pts: list[tuple[str, float, float, float]] = []
+    for rec in records:
+        ah = ((rec.get("ai_forecast") or {}).get("horizons") or {}).get(horizon_key)
+        if not ah:
+            continue
+        pts.append((
+            str(rec["record_id"]),
+            float(ah["prob_up"]) * 100.0,
+            float(ah["prob_flat"]) * 100.0,
+            float(ah["prob_down"]) * 100.0,
+        ))
+
+    if not pts:
+        return '<div class="empty-chart">該週期尚無可用機率紀錄。</div>', ""
+
+    curr_id, cu, cf, cd = pts[-1]
+    if len(pts) >= 2:
+        prev_id, pu, pf, pd = pts[-2]
+        delta_html = (
+            f'<div class="trend-delta-row">'
+            f'<span>最新 <strong>{html.escape(curr_id)}</strong>（對比 {html.escape(prev_id)}）：</span>'
+            f'<span class="c-up">漲 <strong>{cu:.1f}%</strong> ({cu - pu:+.1f}%)</span>'
+            f'<span class="c-flat">盤 <strong>{cf:.1f}%</strong> ({cf - pf:+.1f}%)</span>'
+            f'<span class="c-down">跌 <strong>{cd:.1f}%</strong> ({cd - pd:+.1f}%)</span>'
+            f'</div>'
+        )
+    else:
+        delta_html = (
+            f'<div class="trend-delta-row">'
+            f'<span>基期 <strong>{html.escape(curr_id)}</strong>：</span>'
+            f'<span class="c-up">漲 <strong>{cu:.1f}%</strong></span>'
+            f'<span class="c-flat">盤 <strong>{cf:.1f}%</strong></span>'
+            f'<span class="c-down">跌 <strong>{cd:.1f}%</strong></span>'
+            f'<span>（累積第 2 週起繪製趨勢折線）</span>'
+            f'</div>'
+        )
+
+    if len(pts) < 2:
+        return (
+            '<div class="empty-chart">目前累積僅 1 週，將於下週鎖定預測後展開「漲／盤／跌」機率每週變化折線圖。</div>',
+            delta_html,
+        )
+
+    w, h = 760, 240
+    pad_l, pad_r, pad_t, pad_b = 54, 28, 18, 34
+    plot_w = w - pad_l - pad_r
+    plot_h = h - pad_t - pad_b
+
+    def to_xy(idx: int, pct: float) -> tuple[float, float]:
+        x = pad_l + (idx / (len(pts) - 1)) * plot_w
+        y = pad_t + plot_h - (max(0.0, min(100.0, pct)) / 100.0) * plot_h
+        return round(x, 1), round(y, 1)
+
+    grid_parts: list[str] = []
+    for pct in (0, 25, 50, 75, 100):
+        y = round(pad_t + plot_h - (pct / 100.0) * plot_h, 1)
+        grid_parts.append(f'<line x1="{pad_l}" y1="{y}" x2="{w - pad_r}" y2="{y}" stroke="#273248" stroke-width="1" />')
+        grid_parts.append(f'<text x="{pad_l - 8}" y="{y + 4}" text-anchor="end" fill="#8b9bb4" font-size="11">{pct}%</text>')
+
+    lines_parts: list[str] = []
+    dots_parts: list[str] = []
+    series_cfg = [
+        (1, "#10b981", "上漲"),
+        (2, "#f59e0b", "盤整"),
+        (3, "#ef4444", "下跌"),
+    ]
+    for val_idx, color, _ in series_cfg:
+        coords = [to_xy(i, row[val_idx]) for i, row in enumerate(pts)]
+        pt_str = " ".join(f"{x},{y}" for x, y in coords)
+        lines_parts.append(f'<polyline fill="none" stroke="{color}" stroke-width="2.6" points="{pt_str}" />')
+        for (x, y), (wid, u, f, d) in zip(coords, pts, strict=True):
+            tip = html.escape(f"{wid}｜漲 {u:.1f}% / 盤 {f:.1f}% / 跌 {d:.1f}%")
+            dots_parts.append(f'<circle cx="{x}" cy="{y}" r="4.2" fill="{color}" stroke="#0b1120" stroke-width="1.2"><title>{tip}</title></circle>')
+
+    step = max(1, (len(pts) + 7) // 8)
+    tick_indices = list(range(0, len(pts), step))
+    if tick_indices[-1] != len(pts) - 1:
+        tick_indices.append(len(pts) - 1)
+    x_labels: list[str] = []
+    for ti in tick_indices:
+        x_pos, _ = to_xy(ti, 0.0)
+        anchor = "start" if ti == 0 else ("end" if ti == len(pts) - 1 else "middle")
+        x_labels.append(
+            f'<text x="{x_pos}" y="{h - 10}" text-anchor="{anchor}" fill="#8b9bb4" font-size="11">{html.escape(pts[ti][0])}</text>'
+        )
+
+    svg = (
+        f'<svg viewBox="0 0 {w} {h}" class="equity-svg" role="img" aria-label="各週期漲盤跌機率趨勢">'
+        + "".join(grid_parts)
+        + "".join(lines_parts)
+        + "".join(dots_parts)
+        + "".join(x_labels)
+        + "</svg>"
+    )
+    return svg, delta_html
+
+
 def render_dashboard_html(
     *,
     records: list[dict[str, Any]],
@@ -227,6 +329,37 @@ def render_dashboard_html(
         )
 
     equity_svg = _build_equity_svg(curve)
+
+    trend_tabs_html: list[str] = []
+    trend_panels_html: list[str] = []
+    for idx, spec in enumerate(HORIZONS):
+        active_cls = " active" if idx == 0 else ""
+        trend_svg, delta_html = _build_prob_trend_svg(records, spec.key)
+        h_key_esc = html.escape(spec.key)
+        h_lbl_esc = html.escape(spec.label)
+        trend_tabs_html.append(
+            f'<button type="button" class="trend-tab{active_cls}" data-horizon="{h_key_esc}">{h_lbl_esc}</button>'
+        )
+        trend_panels_html.append(
+            f'<div class="trend-panel{active_cls}" data-horizon="{h_key_esc}">{delta_html}{trend_svg}</div>'
+        )
+    prob_trend_section_html = f"""
+    <section class="card prob-trend-section">
+      <div class="trend-header">
+        <h2>各週期「漲／盤／跌」機率每週變化趨勢</h2>
+        <div class="trend-tabs" role="tablist" aria-label="選擇預測週期">
+          {"".join(trend_tabs_html)}
+        </div>
+      </div>
+      <div class="chart-legend">
+        <span><span class="dot" style="background:#10b981"></span>上漲機率 (%)</span>
+        <span><span class="dot" style="background:#f59e0b"></span>盤整機率 (%)</span>
+        <span><span class="dot" style="background:#ef4444"></span>下跌機率 (%)</span>
+      </div>
+      {"".join(trend_panels_html)}
+    </section>
+    """
+
     now_tw = datetime.now(TAIPEI_TZ)
     rendered_at_str = now_tw.strftime("%Y-%m-%d %H:%M:%S (UTC+8)")
     cache_ver = str(int(now_tw.timestamp()))
@@ -322,9 +455,25 @@ def render_dashboard_html(
   .metric-item {{ background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }}
   .m-lbl {{ font-size: 11px; color: var(--muted); }}
   .m-val {{ font-size: 15px; font-weight: 600; }}
-  .charts-gallery {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 14px; }}
+  .charts-gallery {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 14px; }}
+  @media (max-width: 540px) {{ .charts-gallery {{ grid-template-columns: 1fr; }} }}
   .chart-img {{ width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border); display: block; }}
   .chart-caption {{ font-size: 12px; color: var(--muted); margin-top: 6px; }}
+  .trend-header {{ display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }}
+  .trend-header h2 {{ margin: 0; }}
+  .trend-tabs {{ display: flex; flex-wrap: wrap; gap: 6px; }}
+  .trend-tab {{
+    background: #0f172a; color: var(--muted); border: 1px solid var(--border); border-radius: 999px;
+    padding: 5px 12px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s ease;
+  }}
+  .trend-tab:hover {{ color: var(--text); border-color: var(--accent); }}
+  .trend-tab.active {{ background: rgba(56, 189, 248, 0.18); color: var(--accent); border-color: var(--accent); }}
+  .trend-panel {{ display: none; }}
+  .trend-panel.active {{ display: block; }}
+  .trend-delta-row {{
+    display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 12.5px; color: var(--muted);
+    background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; margin-bottom: 10px;
+  }}
 </style>
 </head>
 <body>
@@ -360,6 +509,7 @@ def render_dashboard_html(
 
     {debate_html}
     {micro_panel_html}
+    {prob_trend_section_html}
 
     <section class="split-grid">
       <div class="card">
@@ -395,6 +545,10 @@ def render_dashboard_html(
           <img class="chart-img" src="charts/ai_accuracy_scorecard.png?v={cache_ver}" alt="AI 能力實證計分卡圖" />
           <div class="chart-caption">AI 模型 vs. 純量化基準 Brier Score 與命中率計分卡</div>
         </div>
+        <div>
+          <img class="chart-img" src="charts/probability_trends.png?v={cache_ver}" alt="各週期漲盤跌機率每週變化趨勢總覽圖" />
+          <div class="chart-caption">各週期「漲／盤／跌」機率每週變化趨勢總覽</div>
+        </div>
       </div>
     </section>
 
@@ -406,6 +560,19 @@ def render_dashboard_html(
       </table>
     </section>
   </div>
+  <script>
+    (function () {{
+      var tabs = document.querySelectorAll(".trend-tab");
+      var panels = document.querySelectorAll(".trend-panel");
+      tabs.forEach(function (btn) {{
+        btn.addEventListener("click", function () {{
+          var target = btn.getAttribute("data-horizon");
+          tabs.forEach(function (b) {{ b.classList.toggle("active", b === btn); }});
+          panels.forEach(function (p) {{ p.classList.toggle("active", p.getAttribute("data-horizon") === target); }});
+        }});
+      }});
+    }})();
+  </script>
 </body>
 </html>
 """

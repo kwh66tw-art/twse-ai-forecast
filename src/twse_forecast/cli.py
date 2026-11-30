@@ -341,6 +341,12 @@ def cmd_render_dashboard(args: argparse.Namespace) -> int:
         ledger_issues=issues,
     )
     write_dashboard_html(paths.dashboard_html, dash_html)
+    if audit_summary is not None:
+        generate_all_charts(
+            charts_dir=paths.dashboard_html.parent / "charts",
+            records=records,
+            audit_summary=audit_summary,
+        )
     print(f"儀表板已重新產出（含最新時間戳記）：{paths.dashboard_html}")
     return 0
 

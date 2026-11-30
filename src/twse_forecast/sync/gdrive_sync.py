@@ -171,7 +171,7 @@ def _latest_file(directory: Path, pattern: str) -> Path | None:
 
 
 def collect_sync_targets(paths: ProjectPaths) -> list[tuple[Path, str, str, str | None]]:
-    """彙整要同步至 Google Drive 的最新週報、月報、三張視覺化圖表、儀表板與防竄改帳本。"""
+    """彙整要同步至 Google Drive 的最新週報、月報、四張視覺化圖表、儀表板與防竄改帳本。"""
     targets: list[tuple[Path, str, str, str | None]] = []
 
     latest_weekly = _latest_file(paths.weekly_reports_dir, "*.md")
@@ -197,6 +197,7 @@ def collect_sync_targets(paths: ProjectPaths) -> list[tuple[Path, str, str, str 
         (charts_dir / "horizons_forecast.png", "01_五週期預測機率與點位通道.png"),
         (charts_dir / "performance_tracking.png", "02_模擬投資組合淨值與回檔追蹤.png"),
         (charts_dir / "ai_accuracy_scorecard.png", "03_AI預測準確度與Brier計分卡.png"),
+        (charts_dir / "probability_trends.png", "04_各週期漲盤跌機率每週趨勢.png"),
     ]
     for local_p, drive_n in chart_mapping:
         if local_p.exists():

@@ -63,6 +63,9 @@ jobs:
         with:
           path: dashboard
 
+      - name: 等待 Pages Artifact 索引同步
+        run: sleep 5
+
       - name: 部署至 GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

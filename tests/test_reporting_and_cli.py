@@ -106,9 +106,41 @@ def test_reports_and_dashboard_rendering(tmp_path: Path) -> None:
     assert "SHA-256 雜湊鏈驗證通過" in dash_html
     assert 'id="deploy-stamp"' in dash_html
     assert "預測資料鎖定：" in dash_html
+    assert "各週期「漲／盤／跌」機率每週變化趨勢" in dash_html
     assert "github.com" not in dash_html
     assert "charts/horizons_forecast.png?v=" in dash_html
+    assert "charts/probability_trends.png?v=" in dash_html
     assert "<!DOCTYPE html>" in dash_html
+
+    # 測試多週渲染互動趨勢折線與無外部連結
+    record_w49 = {
+        **record,
+        "record_id": "2026-W49",
+        "reference_trade_date": "2026-11-30",
+        "ai_forecast": {
+            **record["ai_forecast"],
+            "horizons": {
+                spec.key: {
+                    **ai_h[spec.key],
+                    "prob_up": 0.40,
+                    "prob_flat": 0.25,
+                    "prob_down": 0.35,
+                }
+                for spec in HORIZONS
+            },
+        },
+    }
+    dash_multi = render_dashboard_html(
+        records=[record, record_w49],
+        latest_features=features,
+        audit_summary=audit_sum,
+        ledger_valid=True,
+        ledger_issues=[],
+    )
+    assert "各週期漲盤跌機率趨勢" in dash_multi
+    assert "<polyline" in dash_multi
+    assert "data-horizon=\"1_4w\"" in dash_multi
+    assert "github.com" not in dash_multi
 
     # 測試空白帳本 verify-ledger CLI 通過
     paths = ProjectPaths(root=tmp_path)

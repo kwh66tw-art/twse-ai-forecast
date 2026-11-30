@@ -32,11 +32,8 @@ def compute_schedule_metadata(now_taipei: datetime | None = None) -> dict[str, A
     iso_year, iso_week, _ = dt.isocalendar()
     record_id = f"{iso_year}-W{iso_week:02d}"
 
-    # 週一 07:50 ~ 09:00（台股開盤前）視為標準盤前排程時段；其餘時段標記為非標準／補跑時段
-    is_monday_premarket = (
-        dt.weekday() == 0
-        and (dt.hour == 7 and dt.minute >= 50 or dt.hour == 8)
-    )
+    # 週一 07:00 ~ 08:59（台股開盤前）視為標準盤前排程時段；其餘時段標記為非標準／補跑時段
+    is_monday_premarket = dt.weekday() == 0 and (7 <= dt.hour < 9)
     return {
         "record_id": record_id,
         "scheduled_slot": scheduled_dt.isoformat(timespec="seconds"),

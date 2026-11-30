@@ -2,8 +2,15 @@ name: 台股大盤每週多週期預測與月度績效稽核
 
 on:
   schedule:
-    # UTC 週日 23:50 = 台灣時間每週一 07:50（含 runner 啟動時間約於 07:55~08:05 盤前執行）
-    - cron: "50 23 * * 0"
+    # 避開 UTC 整點尖峰之四重備援排程（首槽完成鎖定後，其餘備援槽 3 秒自動快檢略過，絕不重複花費 API）：
+    # 1. UTC 週日 23:17 = 台灣週一 07:17（盤前主槽，避開 00:00 UTC 全球排程尖峰）
+    - cron: "17 23 * * 0"
+    # 2. UTC 週日 23:47 = 台灣週一 07:47（盤前第一備援槽）
+    - cron: "47 23 * * 0"
+    # 3. UTC 週一 00:23 = 台灣週一 08:23（盤前第二備援槽）
+    - cron: "23 0 * * 1"
+    # 4. UTC 週一 01:23 = 台灣週一 09:23（極端漏跑最終補位；13:45 前自動剔除台股盤中 K 棒，仍嚴格鎖定上週五收盤）
+    - cron: "23 1 * * 1"
   workflow_dispatch:
     inputs:
       model:
@@ -40,6 +47,8 @@ jobs:
   weekly-forecast:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      updated: ${{ steps.commit_step.outputs.updated }}
     permissions:
       contents: write
     env:
@@ -59,23 +68,59 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: 前置帳本週次快檢（避免備援槽重複執行）
+        id: precheck
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ]; then
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          python3 - <<'PY'
+          import json, os
+          from datetime import datetime
+          from pathlib import Path
+          from zoneinfo import ZoneInfo
+
+          now_tw = datetime.now(ZoneInfo("Asia/Taipei"))
+          iso_y, iso_w, _ = now_tw.isocalendar()
+          target_id = f"{iso_y}-W{iso_w:02d}"
+          ledger_path = Path("data/predictions_ledger.jsonl")
+          exists = False
+          if ledger_path.exists():
+              for line in ledger_path.read_text(encoding="utf-8").splitlines():
+                  if line.strip() and json.loads(line).get("record_id") == target_id:
+                      exists = True
+                      break
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"skip={'true' if exists else 'false'}\n")
+          if exists:
+              print(f"週次 {target_id} 已完成鎖定，備援排程安全略過。")
+          else:
+              print(f"週次 {target_id} 尚未鎖定，開始執行完整預測流程。")
+          PY
+
       - name: 安裝繁體中文字型（確保視覺化圖表無亂碼）
+        if: steps.precheck.outputs.skip != 'true'
         run: |
           sudo apt-get update
           sudo apt-get install -y fonts-noto-cjk
 
       - name: 安裝 uv 與 Python 專案相依套件
+        if: steps.precheck.outputs.skip != 'true'
         uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
 
       - name: 同步虛擬環境
+        if: steps.precheck.outputs.skip != 'true'
         run: uv sync --extra dev
 
       - name: 執行核心邏輯前置單元測試
+        if: steps.precheck.outputs.skip != 'true'
         run: uv run pytest -v
 
       - name: 執行五大資料擷取、Gemini 4 Neon 辯證與帳本鎖定
+        if: steps.precheck.outputs.skip != 'true'
         run: |
           ARGS="--skip-if-exists"
           if [ "${{ inputs.force_monthly_audit }}" = "true" ]; then
@@ -87,9 +132,11 @@ jobs:
           uv run twse-forecast run-weekly-cloud $ARGS
 
       - name: 驗證不可竄改 SHA-256 雜湊鏈完整性
+        if: steps.precheck.outputs.skip != 'true'
         run: uv run twse-forecast verify-ledger
 
       - name: 輸出本週報告至 GitHub Actions Summary
+        if: steps.precheck.outputs.skip != 'true'
         run: |
           LATEST_WEEKLY=$(ls -1t reports/weekly/*.md 2>/dev/null | head -n 1 || true)
           if [ -n "$LATEST_WEEKLY" ]; then
@@ -103,18 +150,23 @@ jobs:
           fi
 
       - name: 自動提交鎖定帳本、週報與儀表板至 GitHub
+        id: commit_step
+        if: steps.precheck.outputs.skip != 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/ledger.sqlite data/predictions_ledger.jsonl data/snapshots/ reports/ dashboard/index.html dashboard/charts/
           if git diff --cached --quiet; then
             echo "本週帳本與報表無異動，略過 commit。"
+            echo "updated=false" >> "$GITHUB_OUTPUT"
           else
             git commit -m "chore(forecast): lock weekly TWSE forecast [skip ci]"
             git push
+            echo "updated=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: 上傳報表與互動式儀表板 Artifact
+        if: steps.precheck.outputs.skip != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: twse-forecast-reports
@@ -127,6 +179,7 @@ jobs:
 
   deploy-pages:
     needs: weekly-forecast
+    if: needs.weekly-forecast.outputs.updated == 'true' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -172,6 +225,9 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: dashboard
+
+      - name: 等待 Pages Artifact 索引同步
+        run: sleep 5
 
       - name: 部署至 GitHub Pages
         id: deployment

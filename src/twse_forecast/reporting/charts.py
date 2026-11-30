@@ -331,13 +331,168 @@ def generate_scorecard_chart(
     return out_path
 
 
+def generate_probability_trends_chart(
+    records: list[dict[str, Any]],
+    out_path: Path,
+) -> Path:
+    """繪製每週對五個週期「上漲／盤整／下跌」機率變化趨勢 2x3 總覽圖。"""
+    _configure_cjk_font()
+    fig, axes = plt.subplots(2, 3, figsize=(15.0, 8.6), dpi=180)
+    fig.patch.set_facecolor(BG_DARK)
+    ax_list = list(axes.flat)
+
+    week_labels = [str(r["record_id"]) for r in records]
+    x = list(range(len(week_labels)))
+
+    for idx, spec in enumerate(HORIZONS):
+        ax = ax_list[idx]
+        _style_axis(ax)
+        if not records:
+            ax.text(
+                0.5,
+                0.5,
+                "尚無歷史預測紀錄",
+                ha="center",
+                va="center",
+                color=TEXT_MUTED,
+                fontsize=11,
+                transform=ax.transAxes,
+            )
+            ax.set_title(spec.label, color=TEXT_LIGHT, fontsize=11.5, fontweight="bold")
+            continue
+
+        p_up = [
+            float(r["ai_forecast"]["horizons"][spec.key]["prob_up"]) * 100.0
+            for r in records
+        ]
+        p_flat = [
+            float(r["ai_forecast"]["horizons"][spec.key]["prob_flat"]) * 100.0
+            for r in records
+        ]
+        p_down = [
+            float(r["ai_forecast"]["horizons"][spec.key]["prob_down"]) * 100.0
+            for r in records
+        ]
+
+        if len(records) == 1:
+            ax.scatter(x, p_up, color=COLOR_UP, s=65, marker="o", zorder=5, label="上漲機率")
+            ax.scatter(x, p_flat, color=COLOR_FLAT, s=65, marker="s", zorder=5, label="盤整機率")
+            ax.scatter(x, p_down, color=COLOR_DOWN, s=65, marker="^", zorder=5, label="下跌機率")
+            ax.text(
+                0.5,
+                0.88,
+                "累積至第 2 週起繪製趨勢線",
+                ha="center",
+                va="center",
+                color=TEXT_MUTED,
+                fontsize=8.5,
+                transform=ax.transAxes,
+            )
+            ax.set_xlim(-0.5, 0.5)
+        else:
+            ax.plot(x, p_up, color=COLOR_UP, linewidth=2.3, marker="o", markersize=4.5, label="上漲機率")
+            ax.plot(x, p_flat, color=COLOR_FLAT, linewidth=2.0, marker="s", markersize=4.2, label="盤整機率")
+            ax.plot(x, p_down, color=COLOR_DOWN, linewidth=2.3, marker="^", markersize=4.5, label="下跌機率")
+
+        ax.set_ylim(0, 105)
+        ax.set_yticks([0, 25, 50, 75, 100])
+        ax.set_ylabel("機率 (%)", color=TEXT_MUTED, fontsize=9)
+        step = max(1, (len(week_labels) + 5) // 6)
+        ticks = list(range(0, len(week_labels), step))
+        if x and ticks[-1] != x[-1]:
+            ticks.append(x[-1])
+        ax.set_xticks(ticks)
+        ax.set_xticklabels([week_labels[i] for i in ticks], color=TEXT_LIGHT, fontsize=8.5, rotation=15)
+        ax.set_title(
+            f"{spec.label}｜最新 漲 {p_up[-1]:.1f}% / 盤 {p_flat[-1]:.1f}% / 跌 {p_down[-1]:.1f}%",
+            color=TEXT_LIGHT,
+            fontsize=10.5,
+            fontweight="bold",
+            pad=8,
+        )
+
+    # 第 6 格：資訊卡（圖例 + 較上週 Δ 變化摘要表）
+    summary_ax = ax_list[5]
+    summary_ax.set_facecolor(CARD_DARK)
+    summary_ax.set_xticks([])
+    summary_ax.set_yticks([])
+    for spine in summary_ax.spines.values():
+        spine.set_color(BORDER_DARK)
+
+    summary_ax.text(
+        0.5,
+        0.92,
+        "機率變化摘要與圖例",
+        ha="center",
+        va="top",
+        color=COLOR_ACCENT,
+        fontsize=12,
+        fontweight="bold",
+        transform=summary_ax.transAxes,
+    )
+    summary_ax.plot([0.10, 0.20], [0.80, 0.80], color=COLOR_UP, linewidth=2.6, marker="o", markersize=5, transform=summary_ax.transAxes)
+    summary_ax.text(0.22, 0.80, "上漲機率 (%)", va="center", color=TEXT_LIGHT, fontsize=9.5, transform=summary_ax.transAxes)
+    summary_ax.plot([0.42, 0.52], [0.80, 0.80], color=COLOR_FLAT, linewidth=2.4, marker="s", markersize=5, transform=summary_ax.transAxes)
+    summary_ax.text(0.54, 0.80, "盤整機率 (%)", va="center", color=TEXT_LIGHT, fontsize=9.5, transform=summary_ax.transAxes)
+    summary_ax.plot([0.72, 0.82], [0.80, 0.80], color=COLOR_DOWN, linewidth=2.6, marker="^", markersize=5, transform=summary_ax.transAxes)
+    summary_ax.text(0.84, 0.80, "下跌 (%)", va="center", color=TEXT_LIGHT, fontsize=9.5, transform=summary_ax.transAxes)
+
+    if len(records) >= 2:
+        prev_r, curr_r = records[-2], records[-1]
+        header_txt = f"本週 {curr_r['record_id']} vs. 上週 {prev_r['record_id']}（百分點變化）"
+        summary_ax.text(0.06, 0.67, header_txt, color=TEXT_MUTED, fontsize=9, fontweight="bold", transform=summary_ax.transAxes)
+        for row_idx, spec in enumerate(HORIZONS):
+            ch = curr_r["ai_forecast"]["horizons"][spec.key]
+            ph = prev_r["ai_forecast"]["horizons"][spec.key]
+            du = (float(ch["prob_up"]) - float(ph["prob_up"])) * 100.0
+            df = (float(ch["prob_flat"]) - float(ph["prob_flat"])) * 100.0
+            dd = (float(ch["prob_down"]) - float(ph["prob_down"])) * 100.0
+            y_row = 0.54 - row_idx * 0.11
+            line_txt = f"{spec.label:<7}  漲 {du:+5.1f}% ｜ 盤 {df:+5.1f}% ｜ 跌 {dd:+5.1f}%"
+            summary_ax.text(0.06, y_row, line_txt, color=TEXT_LIGHT, fontsize=9.2, transform=summary_ax.transAxes)
+    elif len(records) == 1:
+        curr_r = records[-1]
+        summary_ax.text(
+            0.06,
+            0.67,
+            f"基期 {curr_r['record_id']} 初始機率快照（累積次週起顯示 Δ）",
+            color=TEXT_MUTED,
+            fontsize=9,
+            fontweight="bold",
+            transform=summary_ax.transAxes,
+        )
+        for row_idx, spec in enumerate(HORIZONS):
+            ch = curr_r["ai_forecast"]["horizons"][spec.key]
+            y_row = 0.54 - row_idx * 0.11
+            line_txt = (
+                f"{spec.label:<7}  漲 {float(ch['prob_up'])*100:4.1f}% ｜ "
+                f"盤 {float(ch['prob_flat'])*100:4.1f}% ｜ 跌 {float(ch['prob_down'])*100:4.1f}%"
+            )
+            summary_ax.text(0.06, y_row, line_txt, color=TEXT_LIGHT, fontsize=9.2, transform=summary_ax.transAxes)
+    else:
+        summary_ax.text(0.5, 0.42, "尚無足夠週數可對照", ha="center", color=TEXT_MUTED, fontsize=10, transform=summary_ax.transAxes)
+
+    fig.suptitle(
+        f"台股各週期「漲／盤／跌」機率每週變化趨勢（累計 {len(records)} 週）",
+        color=TEXT_LIGHT,
+        fontsize=14,
+        fontweight="bold",
+        y=0.98,
+    )
+    plt.tight_layout(rect=[0, 0, 1, 0.94])
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_path, facecolor=BG_DARK)
+    plt.close(fig)
+    return out_path
+
+
 def generate_all_charts(
     *,
     charts_dir: Path,
     records: list[dict[str, Any]],
     audit_summary: dict[str, Any],
 ) -> dict[str, Path]:
-    """一次產出全部三張高解析度視覺化圖表並回傳路徑字典。"""
+    """一次產出全部四張高解析度視覺化圖表並回傳路徑字典。"""
     charts_dir.mkdir(parents=True, exist_ok=True)
     outputs: dict[str, Path] = {}
     latest = records[-1] if records else None
@@ -348,5 +503,8 @@ def generate_all_charts(
     )
     outputs["scorecard"] = generate_scorecard_chart(
         audit_summary, latest, charts_dir / "ai_accuracy_scorecard.png"
+    )
+    outputs["probability_trends"] = generate_probability_trends_chart(
+        records, charts_dir / "probability_trends.png"
     )
     return outputs
