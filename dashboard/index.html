@@ -85,9 +85,25 @@
   .metric-item { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
   .m-lbl { font-size: 11px; color: var(--muted); }
   .m-val { font-size: 15px; font-weight: 600; }
-  .charts-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 14px; }
+  .charts-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 14px; }
+  @media (max-width: 540px) { .charts-gallery { grid-template-columns: 1fr; } }
   .chart-img { width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border); display: block; }
   .chart-caption { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .trend-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .trend-header h2 { margin: 0; }
+  .trend-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .trend-tab {
+    background: #0f172a; color: var(--muted); border: 1px solid var(--border); border-radius: 999px;
+    padding: 5px 12px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s ease;
+  }
+  .trend-tab:hover { color: var(--text); border-color: var(--accent); }
+  .trend-tab.active { background: rgba(56, 189, 248, 0.18); color: var(--accent); border-color: var(--accent); }
+  .trend-panel { display: none; }
+  .trend-panel.active { display: block; }
+  .trend-delta-row {
+    display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 12.5px; color: var(--muted);
+    background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; margin-bottom: 10px;
+  }
 </style>
 </head>
 <body>
@@ -102,8 +118,8 @@
       </div>
       <div class="stamp-bar">
         <span class="stamp-item"><strong>預測資料鎖定：</strong>2026-11-30 10:18:04 (UTC+8)</span>
-        <span class="stamp-item"><strong>績效稽核重算：</strong>2026-11-30 10:18:05 (UTC+8)</span>
-        <span class="stamp-item"><strong>網頁最後更新：</strong><span id="deploy-stamp">2026-11-30 10:18:05 (UTC+8)</span></span>
+        <span class="stamp-item"><strong>績效稽核重算：</strong>2026-11-30 10:28:22 (UTC+8)</span>
+        <span class="stamp-item"><strong>網頁最後更新：</strong><span id="deploy-stamp">2026-11-30 10:28:22 (UTC+8)</span></span>
       </div>
     </header>
 
@@ -282,6 +298,22 @@
           </div>
         </section>
         
+    
+    <section class="card prob-trend-section">
+      <div class="trend-header">
+        <h2>各週期「漲／盤／跌」機率每週變化趨勢</h2>
+        <div class="trend-tabs" role="tablist" aria-label="選擇預測週期">
+          <button type="button" class="trend-tab active" data-horizon="1_4w">1–4 週</button><button type="button" class="trend-tab" data-horizon="1_3m">1–3 個月</button><button type="button" class="trend-tab" data-horizon="3_6m">3–6 個月</button><button type="button" class="trend-tab" data-horizon="6_12m">6–12 個月</button><button type="button" class="trend-tab" data-horizon="1_3y">1–3 年</button>
+        </div>
+      </div>
+      <div class="chart-legend">
+        <span><span class="dot" style="background:#10b981"></span>上漲機率 (%)</span>
+        <span><span class="dot" style="background:#f59e0b"></span>盤整機率 (%)</span>
+        <span><span class="dot" style="background:#ef4444"></span>下跌機率 (%)</span>
+      </div>
+      <div class="trend-panel active" data-horizon="1_4w"><div class="trend-delta-row"><span>最新 <strong>2026-W49</strong>（對比 2026-W48）：</span><span class="c-up">漲 <strong>40.4%</strong> (-5.9%)</span><span class="c-flat">盤 <strong>14.4%</strong> (-4.3%)</span><span class="c-down">跌 <strong>45.2%</strong> (+10.2%)</span></div><svg viewBox="0 0 760 240" class="equity-svg" role="img" aria-label="各週期漲盤跌機率趨勢"><line x1="54" y1="206.0" x2="732" y2="206.0" stroke="#273248" stroke-width="1" /><text x="46" y="210.0" text-anchor="end" fill="#8b9bb4" font-size="11">0%</text><line x1="54" y1="159.0" x2="732" y2="159.0" stroke="#273248" stroke-width="1" /><text x="46" y="163.0" text-anchor="end" fill="#8b9bb4" font-size="11">25%</text><line x1="54" y1="112.0" x2="732" y2="112.0" stroke="#273248" stroke-width="1" /><text x="46" y="116.0" text-anchor="end" fill="#8b9bb4" font-size="11">50%</text><line x1="54" y1="65.0" x2="732" y2="65.0" stroke="#273248" stroke-width="1" /><text x="46" y="69.0" text-anchor="end" fill="#8b9bb4" font-size="11">75%</text><line x1="54" y1="18.0" x2="732" y2="18.0" stroke="#273248" stroke-width="1" /><text x="46" y="22.0" text-anchor="end" fill="#8b9bb4" font-size="11">100%</text><polyline fill="none" stroke="#10b981" stroke-width="2.6" points="54.0,118.9 732.0,130.1" /><polyline fill="none" stroke="#f59e0b" stroke-width="2.6" points="54.0,170.9 732.0,178.9" /><polyline fill="none" stroke="#ef4444" stroke-width="2.6" points="54.0,140.1 732.0,121.0" /><circle cx="54.0" cy="118.9" r="4.2" fill="#10b981" stroke="#0b1120" stroke-width="1.2"><title>2026-W48｜漲 46.3% / 盤 18.7% / 跌 35.0%</title></circle><circle cx="732.0" cy="130.1" r="4.2" fill="#10b981" stroke="#0b1120" stroke-width="1.2"><title>2026-W49｜漲 40.4% / 盤 14.4% / 跌 45.2%</title></circle><circle cx="54.0" cy="170.9" r="4.2" fill="#f59e0b" stroke="#0b1120" stroke-width="1.2"><title>2026-W48｜漲 46.3% / 盤 18.7% / 跌 35.0%</title></circle><circle cx="732.0" cy="178.9" r="4.2" fill="#f59e0b" stroke="#0b1120" stroke-width="1.2"><title>2026-W49｜漲 40.4% / 盤 14.4% / 跌 45.2%</title></circle><circle cx="54.0" cy="140.1" r="4.2" fill="#ef4444" stroke="#0b1120" stroke-width="1.2"><title>2026-W48｜漲 46.3% / 盤 18.7% / 跌 35.0%</title></circle><circle cx="732.0" cy="121.0" r="4.2" fill="#ef4444" stroke="#0b1120" stroke-width="1.2"><title>2026-W49｜漲 40.4% / 盤 14.4% / 跌 45.2%</title></circle><text x="54.0" y="230" text-anchor="start" fill="#8b9bb4" font-size="11">2026-W48</text><text x="732.0" y="230" text-anchor="end" fill="#8b9bb4" font-size="11">2026-W49</text></svg></div><div class="trend-panel" data-horizon="1_3m"><div class="trend-delta-row"><span>最新 <strong>2026-W49</strong>（對比 2026-W48）：</span><span class="c-up">漲 <strong>36.4%</strong> (-12.2%)</span><span class="c-flat">盤 <strong>20.5%</strong> (-4.5%)</span><span class="c-down">跌 <strong>43.1%</strong> (+16.7%)</span></div><svg viewBox="0 0 760 240" class="equity-svg" role="img" aria-label="各週期漲盤跌機率趨勢"><line x1="54" y1="206.0" x2="732" y2="206.0" stroke="#273248" stroke-width="1" /><text x="46" y="210.0" text-anchor="end" fill="#8b9bb4" font-size="11">0%</text><line x1="54" y1="159.0" x2="732" y2="159.0" stroke="#273248" stroke-width="1" /><text x="46" y="163.0" text-anchor="end" fill="#8b9bb4" font-size="11">25%</text><line x1="54" y1="112.0" x2="732" y2="112.0" stroke="#273248" stroke-width="1" /><text x="46" y="116.0" text-anchor="end" fill="#8b9bb4" font-size="11">50%</text><line x1="54" y1="65.0" x2="732" y2="65.0" stroke="#273248" stroke-width="1" /><text x="46" y="69.0" text-anchor="end" fill="#8b9bb4" font-size="11">75%</text><line x1="54" y1="18.0" x2="732" y2="18.0" stroke="#273248" stroke-width="1" /><text x="46" y="22.0" text-anchor="end" fill="#8b9bb4" font-size="11">100%</text><polyline fill="none" stroke="#10b981" stroke-width="2.6" points="54.0,114.7 732.0,137.6" /><polyline fill="none" stroke="#f59e0b" stroke-width="2.6" points="54.0,158.9 732.0,167.4" /><polyline fill="none" stroke="#ef4444" stroke-width="2.6" points="54.0,156.4 732.0,125.0" /><circle cx="54.0" cy="114.7" r="4.2" fill="#10b981" stroke="#0b1120" stroke-width="1.2"><title>2026-W48｜漲 48.6% / 盤 25.0% / 跌 26.4%</title></circle><circle cx="732.0" cy="137.6" r="4.2" fill="#10b981" stroke="#0b1120" stroke-width="1.2"><title>2026-W49｜漲 36.4% / 盤 20.5% / 跌 43.1%</title></circle><circle cx="54.0" cy="158.9" r="4.2" fill="#f59e0b" stroke="#0b1120" stroke-width="1.2"><title>2026-W48｜漲 48.6% / 盤 25.0% / 跌 26.4%</title></circle><circle cx="732.0" cy="167.4" r="4.2" fill="#f59e0b" stroke="#0b1120" stroke-width="1.2"><title>2026-W49｜漲 36.4% / 盤 20.5% / 跌 43.1%</title></circle><circle cx="54.0" cy="156.4" r="4.2" fill="#ef4444" stroke="#0b1120" stroke-width="1.2"><title>2026-W48｜漲 48.6% / 盤 25.0% / 跌 26.4%</title></circle><circle cx="732.0" cy="125.0" r="4.2" fill="#ef4444" stroke="#0b1120" stroke-width="1.2"><title>2026-W49｜漲 36.4% / 盤 20.5% / 跌 43.1%</title></circle><text x="54.0" y="230" text-anchor="start" fill="#8b9bb4" font-size="11">2026-W48</text><text x="732.0" y="230" text-anchor="end" fill="#8b9bb4" font-size="11">2026-W49</text></svg></div><div class="trend-panel" data-horizon="3_6m"><div class="trend-delta-row"><span>最新 <strong>2026-W49</strong>（對比 2026-W48）：</span><span class="c-up">漲 <strong>48.1%</strong> (-17.1%)</span><span class="c-flat">盤 <strong>21.4%</strong> (+1.6%)</span><span class="c-down">跌 <strong>30.5%</strong> (+15.5%)</span></div><svg viewBox="0 0 760 240" class="equity-svg" role="img" aria-label="各週期漲盤跌機率趨勢"><line x1="54" y1="206.0" x2="732" y2="206.0" stroke="#273248" stroke-width="1" /><text x="46" y="210.0" text-anchor="end" fill="#8b9bb4" font-size="11">0%</text><line x1="54" y1="159.0" x2="732" y2="159.0" stroke="#273248" stroke-width="1" /><text x="46" y="163.0" text-anchor="end" fill="#8b9bb4" font-size="11">25%</text><line x1="54" y1="112.0" x2="732" y2="112.0" stroke="#273248" stroke-width="1" /><text x="46" y="116.0" text-anchor="end" fill="#8b9bb4" font-size="11">50%</text><line x1="54" y1="65.0" x2="732" y2="65.0" stroke="#273248" stroke-width="1" /><text x="46" y="69.0" text-anchor="end" fill="#8b9bb4" font-size="11">75%</text><line x1="54" y1="18.0" x2="732" y2="18.0" stroke="#273248" stroke-width="1" /><text x="46" y="22.0" text-anchor="end" fill="#8b9bb4" font-size="11">100%</text><polyline fill="none" stroke="#10b981" stroke-width="2.6" points="54.0,83.5 732.0,115.6" /><polyline fill="none" stroke="#f59e0b" stroke-width="2.6" points="54.0,168.7 732.0,165.7" /><polyline fill="none" stroke="#ef4444" stroke-width="2.6" points="54.0,177.8 732.0,148.6" /><circle cx="54.0" cy="83.5" r="4.2" fill="#10b981" stroke="#0b1120" stroke-width="1.2"><title>2026-W48｜漲 65.2% / 盤 19.9% / 跌 15.0%</title></circle><circle cx="732.0" cy="115.6" r="4.2" fill="#10b981" stroke="#0b1120" stroke-width="1.2"><title>2026-W49｜漲 48.1% / 盤 21.4% / 跌 30.5%</title></circle><circle cx="54.0" cy="168.7" r="4.2" fill="#f59e0b" stroke="#0b1120" stroke-width="1.2"><title>2026-W48｜漲 65.2% / 盤 19.9% / 跌 15.0%</title></circle><circle cx="732.0" cy="165.7" r="4.2" fill="#f59e0b" stroke="#0b1120" stroke-width="1.2"><title>2026-W49｜漲 48.1% / 盤 21.4% / 跌 30.5%</title></circle><circle cx="54.0" cy="177.8" r="4.2" fill="#ef4444" stroke="#0b1120" stroke-width="1.2"><title>2026-W48｜漲 65.2% / 盤 19.9% / 跌 15.0%</title></circle><circle cx="732.0" cy="148.6" r="4.2" fill="#ef4444" stroke="#0b1120" stroke-width="1.2"><title>2026-W49｜漲 48.1% / 盤 21.4% / 跌 30.5%</title></circle><text x="54.0" y="230" text-anchor="start" fill="#8b9bb4" font-size="11">2026-W48</text><text x="732.0" y="230" text-anchor="end" fill="#8b9bb4" font-size="11">2026-W49</text></svg></div><div class="trend-panel" data-horizon="6_12m"><div class="trend-delta-row"><span>最新 <strong>2026-W49</strong>（對比 2026-W48）：</span><span class="c-up">漲 <strong>58.2%</strong> (-22.0%)</span><span class="c-flat">盤 <strong>19.9%</strong> (+7.3%)</span><span class="c-down">跌 <strong>21.9%</strong> (+14.8%)</span></div><svg viewBox="0 0 760 240" class="equity-svg" role="img" aria-label="各週期漲盤跌機率趨勢"><line x1="54" y1="206.0" x2="732" y2="206.0" stroke="#273248" stroke-width="1" /><text x="46" y="210.0" text-anchor="end" fill="#8b9bb4" font-size="11">0%</text><line x1="54" y1="159.0" x2="732" y2="159.0" stroke="#273248" stroke-width="1" /><text x="46" y="163.0" text-anchor="end" fill="#8b9bb4" font-size="11">25%</text><line x1="54" y1="112.0" x2="732" y2="112.0" stroke="#273248" stroke-width="1" /><text x="46" y="116.0" text-anchor="end" fill="#8b9bb4" font-size="11">50%</text><line x1="54" y1="65.0" x2="732" y2="65.0" stroke="#273248" stroke-width="1" /><text x="46" y="69.0" text-anchor="end" fill="#8b9bb4" font-size="11">75%</text><line x1="54" y1="18.0" x2="732" y2="18.0" stroke="#273248" stroke-width="1" /><text x="46" y="22.0" text-anchor="end" fill="#8b9bb4" font-size="11">100%</text><polyline fill="none" stroke="#10b981" stroke-width="2.6" points="54.0,55.1 732.0,96.5" /><polyline fill="none" stroke="#f59e0b" stroke-width="2.6" points="54.0,182.3 732.0,168.7" /><polyline fill="none" stroke="#ef4444" stroke-width="2.6" points="54.0,192.5 732.0,164.8" /><circle cx="54.0" cy="55.1" r="4.2" fill="#10b981" stroke="#0b1120" stroke-width="1.2"><title>2026-W48｜漲 80.3% / 盤 12.6% / 跌 7.2%</title></circle><circle cx="732.0" cy="96.5" r="4.2" fill="#10b981" stroke="#0b1120" stroke-width="1.2"><title>2026-W49｜漲 58.2% / 盤 19.9% / 跌 21.9%</title></circle><circle cx="54.0" cy="182.3" r="4.2" fill="#f59e0b" stroke="#0b1120" stroke-width="1.2"><title>2026-W48｜漲 80.3% / 盤 12.6% / 跌 7.2%</title></circle><circle cx="732.0" cy="168.7" r="4.2" fill="#f59e0b" stroke="#0b1120" stroke-width="1.2"><title>2026-W49｜漲 58.2% / 盤 19.9% / 跌 21.9%</title></circle><circle cx="54.0" cy="192.5" r="4.2" fill="#ef4444" stroke="#0b1120" stroke-width="1.2"><title>2026-W48｜漲 80.3% / 盤 12.6% / 跌 7.2%</title></circle><circle cx="732.0" cy="164.8" r="4.2" fill="#ef4444" stroke="#0b1120" stroke-width="1.2"><title>2026-W49｜漲 58.2% / 盤 19.9% / 跌 21.9%</title></circle><text x="54.0" y="230" text-anchor="start" fill="#8b9bb4" font-size="11">2026-W48</text><text x="732.0" y="230" text-anchor="end" fill="#8b9bb4" font-size="11">2026-W49</text></svg></div><div class="trend-panel" data-horizon="1_3y"><div class="trend-delta-row"><span>最新 <strong>2026-W49</strong>（對比 2026-W48）：</span><span class="c-up">漲 <strong>56.7%</strong> (-31.9%)</span><span class="c-flat">盤 <strong>24.3%</strong> (+15.5%)</span><span class="c-down">跌 <strong>19.1%</strong> (+16.4%)</span></div><svg viewBox="0 0 760 240" class="equity-svg" role="img" aria-label="各週期漲盤跌機率趨勢"><line x1="54" y1="206.0" x2="732" y2="206.0" stroke="#273248" stroke-width="1" /><text x="46" y="210.0" text-anchor="end" fill="#8b9bb4" font-size="11">0%</text><line x1="54" y1="159.0" x2="732" y2="159.0" stroke="#273248" stroke-width="1" /><text x="46" y="163.0" text-anchor="end" fill="#8b9bb4" font-size="11">25%</text><line x1="54" y1="112.0" x2="732" y2="112.0" stroke="#273248" stroke-width="1" /><text x="46" y="116.0" text-anchor="end" fill="#8b9bb4" font-size="11">50%</text><line x1="54" y1="65.0" x2="732" y2="65.0" stroke="#273248" stroke-width="1" /><text x="46" y="69.0" text-anchor="end" fill="#8b9bb4" font-size="11">75%</text><line x1="54" y1="18.0" x2="732" y2="18.0" stroke="#273248" stroke-width="1" /><text x="46" y="22.0" text-anchor="end" fill="#8b9bb4" font-size="11">100%</text><polyline fill="none" stroke="#10b981" stroke-width="2.6" points="54.0,39.4 732.0,99.4" /><polyline fill="none" stroke="#f59e0b" stroke-width="2.6" points="54.0,189.6 732.0,160.4" /><polyline fill="none" stroke="#ef4444" stroke-width="2.6" points="54.0,201.0 732.0,170.2" /><circle cx="54.0" cy="39.4" r="4.2" fill="#10b981" stroke="#0b1120" stroke-width="1.2"><title>2026-W48｜漲 88.6% / 盤 8.8% / 跌 2.6%</title></circle><circle cx="732.0" cy="99.4" r="4.2" fill="#10b981" stroke="#0b1120" stroke-width="1.2"><title>2026-W49｜漲 56.7% / 盤 24.3% / 跌 19.1%</title></circle><circle cx="54.0" cy="189.6" r="4.2" fill="#f59e0b" stroke="#0b1120" stroke-width="1.2"><title>2026-W48｜漲 88.6% / 盤 8.8% / 跌 2.6%</title></circle><circle cx="732.0" cy="160.4" r="4.2" fill="#f59e0b" stroke="#0b1120" stroke-width="1.2"><title>2026-W49｜漲 56.7% / 盤 24.3% / 跌 19.1%</title></circle><circle cx="54.0" cy="201.0" r="4.2" fill="#ef4444" stroke="#0b1120" stroke-width="1.2"><title>2026-W48｜漲 88.6% / 盤 8.8% / 跌 2.6%</title></circle><circle cx="732.0" cy="170.2" r="4.2" fill="#ef4444" stroke="#0b1120" stroke-width="1.2"><title>2026-W49｜漲 56.7% / 盤 24.3% / 跌 19.1%</title></circle><text x="54.0" y="230" text-anchor="start" fill="#8b9bb4" font-size="11">2026-W48</text><text x="732.0" y="230" text-anchor="end" fill="#8b9bb4" font-size="11">2026-W49</text></svg></div>
+    </section>
+    
 
     <section class="split-grid">
       <div class="card">
@@ -306,16 +338,20 @@
       <h2>視覺化績效追蹤與預測通道圖表（180 DPI 高解析快照）</h2>
       <div class="charts-gallery">
         <div>
-          <img class="chart-img" src="charts/horizons_forecast.png?v=1796005085" alt="五週期預測機率與點位通道圖" />
+          <img class="chart-img" src="charts/horizons_forecast.png?v=1796005702" alt="五週期預測機率與點位通道圖" />
           <div class="chart-caption">五週期多／盤／空機率分布與 80% 信賴點位通道</div>
         </div>
         <div>
-          <img class="chart-img" src="charts/performance_tracking.png?v=1796005085" alt="模擬投資組合淨值與回檔追蹤圖" />
+          <img class="chart-img" src="charts/performance_tracking.png?v=1796005702" alt="模擬投資組合淨值與回檔追蹤圖" />
           <div class="chart-caption">模擬投資組合淨值走勢、回檔保護與建議持股水位</div>
         </div>
         <div>
-          <img class="chart-img" src="charts/ai_accuracy_scorecard.png?v=1796005085" alt="AI 能力實證計分卡圖" />
+          <img class="chart-img" src="charts/ai_accuracy_scorecard.png?v=1796005702" alt="AI 能力實證計分卡圖" />
           <div class="chart-caption">AI 模型 vs. 純量化基準 Brier Score 與命中率計分卡</div>
+        </div>
+        <div>
+          <img class="chart-img" src="charts/probability_trends.png?v=1796005702" alt="各週期漲盤跌機率每週變化趨勢總覽圖" />
+          <div class="chart-caption">各週期「漲／盤／跌」機率每週變化趨勢總覽</div>
         </div>
       </div>
     </section>
@@ -328,5 +364,18 @@
       </table>
     </section>
   </div>
+  <script>
+    (function () {
+      var tabs = document.querySelectorAll(".trend-tab");
+      var panels = document.querySelectorAll(".trend-panel");
+      tabs.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var target = btn.getAttribute("data-horizon");
+          tabs.forEach(function (b) { b.classList.toggle("active", b === btn); });
+          panels.forEach(function (p) { p.classList.toggle("active", p.getAttribute("data-horizon") === target); });
+        });
+      });
+    })();
+  </script>
 </body>
 </html>
