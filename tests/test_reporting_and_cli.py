@@ -107,6 +107,8 @@ def test_reports_and_dashboard_rendering(tmp_path: Path) -> None:
     assert 'id="deploy-stamp"' in dash_html
     assert "預測資料鎖定：" in dash_html
     assert "各週期「漲／盤／跌」機率每週變化趨勢" in dash_html
+    assert "--up: #ef4444;" in dash_html
+    assert "--down: #10b981;" in dash_html
     assert "github.com" not in dash_html
     assert "charts/horizons_forecast.png?v=" in dash_html
     assert "charts/probability_trends.png?v=" in dash_html
@@ -140,6 +142,8 @@ def test_reports_and_dashboard_rendering(tmp_path: Path) -> None:
     assert "各週期漲盤跌機率趨勢" in dash_multi
     assert "<polyline" in dash_multi
     assert "data-horizon=\"1_4w\"" in dash_multi
+    assert 'fill="none" stroke="#ef4444"' in dash_multi
+    assert 'fill="none" stroke="#10b981"' in dash_multi
     assert "github.com" not in dash_multi
 
     # 測試空白帳本 verify-ledger CLI 通過

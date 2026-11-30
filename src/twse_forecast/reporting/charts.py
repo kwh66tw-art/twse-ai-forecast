@@ -19,9 +19,11 @@ CARD_DARK = "#131c31"
 BORDER_DARK = "#23304c"
 TEXT_LIGHT = "#e2e8f0"
 TEXT_MUTED = "#94a3b8"
-COLOR_UP = "#10b981"
-COLOR_FLAT = "#f59e0b"
-COLOR_DOWN = "#ef4444"
+COLOR_UP = "#ef4444"      # 台灣慣用：紅＝多／上漲
+COLOR_FLAT = "#f59e0b"    # 琥珀＝盤整
+COLOR_DOWN = "#10b981"    # 台灣慣用：綠＝空／下跌
+COLOR_AI = "#10b981"      # AI 策略淨值／計分卡主線色（與網頁淨值圖一致）
+COLOR_ALERT = "#fb7185"   # 失效防線與隨機猜測警戒線
 COLOR_ACCENT = "#38bdf8"
 
 
@@ -103,11 +105,11 @@ def generate_horizons_chart(record: dict[str, Any], out_path: Path) -> Path:
 
     for i, (u, f, d) in enumerate(zip(p_ups, p_flats, p_downs, strict=True)):
         if u >= 12:
-            ax1.text(u / 2, i, f"{u:.1f}%", va="center", ha="center", color="#06281e", fontsize=9, fontweight="bold")
+            ax1.text(u / 2, i, f"{u:.1f}%", va="center", ha="center", color="#ffffff", fontsize=9, fontweight="bold")
         if f >= 12:
             ax1.text(u + f / 2, i, f"{f:.1f}%", va="center", ha="center", color="#2c1900", fontsize=9, fontweight="bold")
         if d >= 12:
-            ax1.text(u + f + d / 2, i, f"{d:.1f}%", va="center", ha="center", color="#ffffff", fontsize=9, fontweight="bold")
+            ax1.text(u + f + d / 2, i, f"{d:.1f}%", va="center", ha="center", color="#06281e", fontsize=9, fontweight="bold")
 
     ax1.set_yticks(y_pos)
     ax1.set_yticklabels(labels, color=TEXT_LIGHT, fontsize=10, fontweight="bold")
@@ -128,7 +130,7 @@ def generate_horizons_chart(record: dict[str, Any], out_path: Path) -> Path:
     for i, (lo, hi, ex, inv) in enumerate(zip(lows, highs, exps, invs, strict=True)):
         ax2.plot([lo, hi], [i, i], color=COLOR_ACCENT, linewidth=7, alpha=0.65, solid_capstyle="round")
         ax2.scatter([ex], [i], color="#ffffff", s=55, zorder=5, label="預期目標點位" if i == 0 else "")
-        ax2.scatter([inv], [i], color=COLOR_DOWN, marker="X", s=70, zorder=6, label="失效關鍵點位" if i == 0 else "")
+        ax2.scatter([inv], [i], color=COLOR_ALERT, marker="X", s=70, zorder=6, label="失效關鍵點位" if i == 0 else "")
         ax2.text(hi + (max(highs) - min(lows)) * 0.015, i, f"{lo:,.0f}~{hi:,.0f}", va="center", color=TEXT_MUTED, fontsize=8)
 
     min_x = min(min(lows), min(invs), ref_close) * 0.96
@@ -180,7 +182,7 @@ def generate_performance_chart(audit_summary: dict[str, Any], out_path: Path) ->
         allocs = [c["ai_alloc_pct"] for c in curve]
 
         if len(curve) == 1:
-            ax1.scatter(x, ai_eq, color=COLOR_UP, s=90, zorder=5, label="AI 動態策略 (100.0 萬基期)")
+            ax1.scatter(x, ai_eq, color=COLOR_AI, s=90, zorder=5, label="AI 動態策略 (100.0 萬基期)")
             ax1.text(
                 0.5,
                 0.76,
@@ -193,7 +195,7 @@ def generate_performance_chart(audit_summary: dict[str, Any], out_path: Path) ->
             )
             ax1.set_ylim(95, 105)
         else:
-            ax1.plot(x, ai_eq, color=COLOR_UP, linewidth=2.6, marker="o", markersize=4, label="AI 動態策略")
+            ax1.plot(x, ai_eq, color=COLOR_AI, linewidth=2.6, marker="o", markersize=4, label="AI 動態策略")
             ax1.plot(x, q_eq, color=COLOR_ACCENT, linewidth=1.8, label="純量化基準")
             ax1.plot(x, bh_eq, color="#94a3b8", linewidth=1.8, linestyle="--", label="100% 買進持有 0050")
             ax1.plot(x, bal_eq, color=COLOR_FLAT, linewidth=1.5, linestyle=":", label="60/40 固定配置")
@@ -205,8 +207,8 @@ def generate_performance_chart(audit_summary: dict[str, Any], out_path: Path) ->
         # 中圖：回檔幅度 (%)
         dd_ai = _compute_drawdown_pct(ai_eq)
         dd_bh = _compute_drawdown_pct(bh_eq)
-        ax2.fill_between(x, dd_ai, 0, color=COLOR_UP, alpha=0.25, label="AI 策略回檔 (%)")
-        ax2.plot(x, dd_ai, color=COLOR_UP, linewidth=1.6)
+        ax2.fill_between(x, dd_ai, 0, color=COLOR_AI, alpha=0.25, label="AI 策略回檔 (%)")
+        ax2.plot(x, dd_ai, color=COLOR_AI, linewidth=1.6)
         ax2.plot(x, dd_bh, color="#94a3b8", linewidth=1.4, linestyle="--", label="0050 大盤回檔 (%)")
         ax2.set_ylabel("回檔幅度 (%)", color=TEXT_MUTED, fontsize=10)
         ax2.set_title("最大回檔保護對照（Underwater Drawdown）", color=TEXT_LIGHT, fontsize=11, fontweight="bold")
@@ -274,7 +276,7 @@ def generate_scorecard_chart(
             x = list(range(len(labels)))
             w = 0.36
             ax2.bar([i - w / 2 for i in x], q_scores, width=w, color=COLOR_ACCENT, label="純量化基準分數")
-            ax2.bar([i + w / 2 for i in x], ai_scores, width=w, color=COLOR_UP, label="AI 辯證分數 (±25 受限)")
+            ax2.bar([i + w / 2 for i in x], ai_scores, width=w, color=COLOR_AI, label="AI 辯證分數 (±25 受限)")
             ax2.axhline(0, color=TEXT_MUTED, linewidth=1.0)
             ax2.set_xticks(x)
             ax2.set_xticklabels(labels, color=TEXT_LIGHT, fontsize=9.5)
@@ -293,10 +295,10 @@ def generate_scorecard_chart(
         q_briers = [by_h[s.key]["quant_brier_score"] for s in settled_specs]
         nb_briers = [by_h[s.key]["naive_bull_brier_score"] for s in settled_specs]
 
-        ax1.bar([i - w for i in x], ai_briers, width=w, color=COLOR_UP, label="AI 模型")
+        ax1.bar([i - w for i in x], ai_briers, width=w, color=COLOR_AI, label="AI 模型")
         ax1.bar(x, q_briers, width=w, color=COLOR_ACCENT, label="純量化基準")
         ax1.bar([i + w for i in x], nb_briers, width=w, color="#64748b", label="無腦看多基準")
-        ax1.axhline(0.6667, color=COLOR_DOWN, linestyle="--", linewidth=1.2, label="純隨機猜測 (0.667)")
+        ax1.axhline(0.6667, color=COLOR_ALERT, linestyle="--", linewidth=1.2, label="純隨機猜測 (0.667)")
         ax1.set_xticks(x)
         ax1.set_xticklabels(labels, color=TEXT_LIGHT, fontsize=9.5)
         ax1.set_ylabel("Brier Score（越低越準）", color=TEXT_MUTED, fontsize=10)
@@ -307,7 +309,7 @@ def generate_scorecard_chart(
         q_hits = [by_h[s.key]["quant_hit_rate_pct"] for s in settled_specs]
         base_ups = [by_h[s.key]["market_up_base_rate_pct"] for s in settled_specs]
 
-        ax2.bar([i - w for i in x], ai_hits, width=w, color=COLOR_UP, label="AI 命中率 (%)")
+        ax2.bar([i - w for i in x], ai_hits, width=w, color=COLOR_AI, label="AI 命中率 (%)")
         ax2.bar(x, q_hits, width=w, color=COLOR_ACCENT, label="量化命中率 (%)")
         ax2.bar([i + w for i in x], base_ups, width=w, color=COLOR_FLAT, label="大盤自然上漲率 (%)")
         ax2.set_xticks(x)

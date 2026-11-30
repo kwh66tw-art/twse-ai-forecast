@@ -142,9 +142,9 @@ def _build_prob_trend_svg(records: list[dict[str, Any]], horizon_key: str) -> tu
     lines_parts: list[str] = []
     dots_parts: list[str] = []
     series_cfg = [
-        (1, "#10b981", "上漲"),
+        (1, "#ef4444", "上漲"),
         (2, "#f59e0b", "盤整"),
-        (3, "#ef4444", "下跌"),
+        (3, "#10b981", "下跌"),
     ]
     for val_idx, color, _ in series_cfg:
         coords = [to_xy(i, row[val_idx]) for i, row in enumerate(pts)]
@@ -352,9 +352,9 @@ def render_dashboard_html(
         </div>
       </div>
       <div class="chart-legend">
-        <span><span class="dot" style="background:#10b981"></span>上漲機率 (%)</span>
+        <span><span class="dot" style="background:#ef4444"></span>上漲機率 (%)</span>
         <span><span class="dot" style="background:#f59e0b"></span>盤整機率 (%)</span>
-        <span><span class="dot" style="background:#ef4444"></span>下跌機率 (%)</span>
+        <span><span class="dot" style="background:#10b981"></span>下跌機率 (%)</span>
       </div>
       {"".join(trend_panels_html)}
     </section>
@@ -381,9 +381,9 @@ def render_dashboard_html(
     --border: #23304c;
     --text: #e2e8f0;
     --muted: #94a3b8;
-    --up: #10b981;
+    --up: #ef4444;
     --flat: #f59e0b;
-    --down: #ef4444;
+    --down: #10b981;
     --accent: #38bdf8;
   }}
   * {{ box-sizing: border-box; }}
