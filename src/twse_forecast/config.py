@@ -21,7 +21,7 @@ MAX_AI_SCORE_DELTA = 25.0
 TARGET_ANNUAL_VOLATILITY = 0.18
 
 # 系統正式版本號與變更紀錄（將自動列印於每週預測週報）
-SYSTEM_VERSION = "v1.2.2"
+SYSTEM_VERSION = "v1.2.3"
 SYSTEM_CHANGELOG: tuple[tuple[str, str, str], ...] = (
     (
         "2026-11-24",
@@ -47,6 +47,11 @@ SYSTEM_CHANGELOG: tuple[tuple[str, str, str], ...] = (
         "2026-11-30",
         "v1.2.2",
         "雲端排程升級為避開 UTC 整點尖峰之四重備援槽位（台灣週一 07:17 / 07:47 / 08:23 / 09:23），新增 3 秒帳本前置快檢與 GitHub Pages 部署同步等待保護，並新增各週期『漲／盤／跌』機率每週變化趨勢圖（互動式網頁分頁與高解析總覽圖）。",
+    ),
+    (
+        "2026-12-21",
+        "v1.2.3",
+        "將雲端週度排程主槽提前至台灣週一凌晨（00:17 / 02:17 / 04:17 / 07:17），徹底避開 GitHub Actions 於 UTC 00:00 之全球排程塞車延遲。",
     ),
 )
 

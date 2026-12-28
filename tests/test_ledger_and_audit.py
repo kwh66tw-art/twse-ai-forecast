@@ -72,6 +72,9 @@ def _fake_quant_and_ai(alloc: float, p_up: float = 0.6, p_flat: float = 0.25, p_
 
 
 def test_schedule_metadata_late_flag() -> None:
+    monday_017am = datetime(2026, 11, 23, 0, 17, 0, tzinfo=TAIPEI_TZ)
+    assert compute_schedule_metadata(monday_017am)["is_late_catchup"] is False
+
     monday_717am = datetime(2026, 11, 23, 7, 17, 0, tzinfo=TAIPEI_TZ)
     assert compute_schedule_metadata(monday_717am)["is_late_catchup"] is False
 
