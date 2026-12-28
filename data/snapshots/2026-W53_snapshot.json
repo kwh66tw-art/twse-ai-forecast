@@ -1,0 +1,241 @@
+{
+  "reference_trade_date": "2026-12-24",
+  "reference_taiex_close": 38040.02,
+  "reference_0050_trade_date": "2026-12-24",
+  "reference_0050_adj_close": 89.25,
+  "cross_market": {
+    "tsmc_adr_premium_pct": 8.518,
+    "usd_twd_latest": 33.044,
+    "usd_twd_ret_20d_pct": 0.38,
+    "sox_ret_5d_pct": -4.29,
+    "sox_ret_20d_pct": 11.04,
+    "nvda_ret_5d_pct": 2.95,
+    "sp500_ret_5d_pct": 3.26,
+    "nasdaq_ret_5d_pct": 3.14,
+    "sp_fut_ret_1d_pct": -0.3,
+    "vix_latest": 14.82,
+    "us10y_yield_pct": 5.02,
+    "yield_spread_pct": 0.19,
+    "yield_spread_source": "FRED:T10Y2Y",
+    "hy_credit_spread_pct": 3.55,
+    "hy_credit_spread_chg_20d": -0.22
+  },
+  "fundamentals_valuation": {
+    "market_median_pb": 1.4,
+    "market_median_pe": 14.73,
+    "market_median_div_yield_pct": 3.84,
+    "equity_risk_premium_pct": -1.18,
+    "monthly_revenue_ym": "11511",
+    "monthly_revenue_pos_ratio_pct": 71.19,
+    "monthly_revenue_agg_yoy_pct": 46.29,
+    "monthly_revenue_median_yoy_pct": 15.85
+  },
+  "microstructure_flows": {
+    "foreign_5d_net_b": 912.56,
+    "trust_5d_net_b": -134.64,
+    "dealer_prop_5d_net_b": 86.96,
+    "foreign_1d_net_b": 253.0,
+    "foreign_tx_net_oi": -99484,
+    "pc_ratio_latest_pct": 59.95,
+    "pc_ratio_5d_avg_pct": 52.16,
+    "pc_ratio_20d_avg_pct": 55.73,
+    "pc_ratio_20d_diff": 4.22,
+    "margin_balance_b": 4203.95,
+    "margin_change_1d_pct": 0.039,
+    "twse_advancing_count": 651,
+    "twse_declining_count": 321
+  },
+  "technicals": {
+    "latest_date": "2026-12-24",
+    "latest_close": 38040.02,
+    "ret_5d_pct": -0.59,
+    "ret_20d_pct": -2.84,
+    "ret_60d_pct": -20.79,
+    "ret_120d_pct": -19.1,
+    "ret_240d_pct": 33.21,
+    "momentum_12_1m_pct": 35.53,
+    "ma5": 38387.34,
+    "ma20": 38930.89,
+    "ma60": 42644.99,
+    "ma120": 43983.49,
+    "ma240": 40515.83,
+    "ma12m": 40878.87,
+    "ma36m": 28795.63,
+    "bias_20d_pct": -2.29,
+    "bias_60d_pct": -10.8,
+    "bias_240d_pct": -6.11,
+    "rsi14": 45.02,
+    "atr14_pct": 3.742,
+    "realized_vol_20d": 0.4393,
+    "bollinger_squeeze_pct": 73.3,
+    "price_5y_percentile": 68.3,
+    "ma60_deduction": {
+      "available": true,
+      "ma60": 42644.99,
+      "ma60_slope_5d_pct": -1.802,
+      "deduct_1w_ref_price": 49712.04,
+      "deduct_4w_ref_price": 46368.33,
+      "deduction_cushion_1w_pct": -23.48,
+      "deduction_cushion_4w_pct": -17.96,
+      "regime": "扣抵高價區（季線具自然下彎反壓）"
+    }
+  },
+  "breadth": {
+    "available": true,
+    "basket_size_used": 30,
+    "pct_above_ma20": 30.0,
+    "pct_above_ma60": 23.3,
+    "pct_above_ma240": 50.0,
+    "equal_weight_ret_20d_pct": -3.12,
+    "taiex_vs_equal_spread_20d_pct": 0.28,
+    "narrow_leadership_warning": false
+  },
+  "sentiment": {
+    "posts_analyzed": 67,
+    "boom_posts": 8,
+    "avg_nrec": 35.8,
+    "panic_keyword_hits": 0,
+    "euphoria_keyword_hits": 3,
+    "retail_euphoria_score": 13.4,
+    "contrarian_signal": 0.0,
+    "sample_panic_titles": [],
+    "sample_euphoria_titles": [
+      "Re: 獨家／槓桿少年買股當財力信貸循環終結？主管機",
+      "獨家／槓桿少年買股當財力信貸循環終結？主管機",
+      "Re: 獨家／槓桿少年買股當財力信貸循環終結？主"
+    ]
+  },
+  "news_headlines": [
+    {
+      "title": "管中閔警告台積電美國廠恐掏空優勢！科技專家「一秒笑出來」喊對賭：賭多大都可以 - Yahoo股市",
+      "source": "Yahoo股市",
+      "pub_date": "Sun, 27 Dec 2026 10:50:00 GMT"
+    },
+    {
+      "title": "【1228台股盤前】外資回補強彈逾768點，台股重返38,000大關！周五台股休市，外本比鎖定【材料-KY】、【瑞祺電通】、【中磊】 - 永豐金證券",
+      "source": "永豐金證券",
+      "pub_date": "Mon, 28 Dec 2026 00:14:51 GMT"
+    },
+    {
+      "title": "台積電2027年股價怎麼走？歷史數據太驚人 - 自由財經",
+      "source": "自由財經",
+      "pub_date": "Mon, 28 Dec 2026 02:04:17 GMT"
+    },
+    {
+      "title": "Q3全球晶圓代工營收大增36% 台積電獨占四分之三 - 頭條新聞 - 新聞 - MoneyDJ理財網",
+      "source": "MoneyDJ理財網",
+      "pub_date": "Mon, 28 Dec 2026 00:06:00 GMT"
+    },
+    {
+      "title": "【即時新聞】台積電受惠晶片管制延後，法人點名長線追蹤！ - CMoney投資網誌",
+      "source": "CMoney投資網誌",
+      "pub_date": "Mon, 28 Dec 2026 01:42:24 GMT"
+    },
+    {
+      "title": "川普晶片管制法案添變數！台股多空激戰震盪逾500點 聯發科領軍穩盤 - UDN",
+      "source": "UDN",
+      "pub_date": "Mon, 28 Dec 2026 01:18:10 GMT"
+    },
+    {
+      "title": "晶片管制法案衝擊 台股早盤下跌近350點 台積電跌25元 - Yahoo股市",
+      "source": "Yahoo股市",
+      "pub_date": "Mon, 28 Dec 2026 01:42:52 GMT"
+    },
+    {
+      "title": "台股開盤》聯發科、環球晶扮要角 指數翻紅漲近200點 - 自由時報",
+      "source": "自由時報",
+      "pub_date": "Mon, 28 Dec 2026 01:08:09 GMT"
+    },
+    {
+      "title": "買台積電不再怕買貴！2027年7月台股2大新制上路千元股改1元1檔省很大| 台股雜談| 股市 - UDN",
+      "source": "UDN",
+      "pub_date": "Sun, 27 Dec 2026 04:14:53 GMT"
+    },
+    {
+      "title": "台積電連假後無望紅盤！川普一句警告跌破2100元 分析師：站上 2145元才算轉強 - Yahoo股市",
+      "source": "Yahoo股市",
+      "pub_date": "Mon, 28 Dec 2026 01:34:49 GMT"
+    },
+    {
+      "title": "人勒？ 台股下跌65點 預估成交量僅4100億 - Yahoo股市",
+      "source": "Yahoo股市",
+      "pub_date": "Mon, 28 Dec 2026 01:34:40 GMT"
+    },
+    {
+      "title": "美中貿易休戰碰上川普放行晶片法！台股開低急殺349點後急拉翻紅 - Yahoo股市",
+      "source": "Yahoo股市",
+      "pub_date": "Mon, 28 Dec 2026 01:36:39 GMT"
+    },
+    {
+      "title": "輝達、台積電「反攻劇本」來了！ 總經學家：這季就是底部 - Yahoo股市",
+      "source": "Yahoo股市",
+      "pub_date": "Mon, 28 Dec 2026 01:44:50 GMT"
+    },
+    {
+      "title": "年末行情冷清仍有亮點！台股跌逾400點續戰3萬8 「這檔」持機器人題材熱度飆漲停 - Yahoo股市",
+      "source": "Yahoo股市",
+      "pub_date": "Mon, 28 Dec 2026 01:46:12 GMT"
+    },
+    {
+      "title": "華爾街押注1月再升息1碼 聯準會會議紀錄成本週焦點 - Yahoo股市",
+      "source": "Yahoo股市",
+      "pub_date": "Sun, 27 Dec 2026 22:51:10 GMT"
+    },
+    {
+      "title": "美國債市年終緊盯聯準會會議紀錄 市場押注下月續升息 - Yahoo股市",
+      "source": "Yahoo股市",
+      "pub_date": "Sun, 27 Dec 2026 22:39:49 GMT"
+    },
+    {
+      "title": "【Yahoo早盤】台股3萬8又失守！黑翻紅後急墜逾千點...分析師陳石輝：震盪盤勿追高 - Yahoo股市",
+      "source": "Yahoo股市",
+      "pub_date": "Mon, 28 Dec 2026 01:36:39 GMT"
+    },
+    {
+      "title": "管中閔喊「台積電獨霸優勢」剩2年？她「下戰帖」對賭 - Yahoo股市",
+      "source": "Yahoo股市",
+      "pub_date": "Sun, 27 Dec 2026 06:05:25 GMT"
+    }
+  ],
+  "event_calendar": [
+    {
+      "date": "2027-01-20",
+      "event": "台指期／月選擇權結算日（常伴隨外資轉倉與尾盤波動放大）"
+    },
+    {
+      "date": "2027-01-01 ~ 2027-01-10",
+      "event": "上市櫃前月營收密集公布期（10 日截止，決定 1–3 個月動能強弱）"
+    },
+    {
+      "date": "2026-12",
+      "event": "美國 FOMC 利率決議例行月份（須留意點陣圖與美債殖利率波動）"
+    }
+  ],
+  "historical_horizon_stats": {
+    "1_4w": {
+      "mean_return": 0.01487,
+      "std_return": 0.06445,
+      "sample_count": 1190
+    },
+    "1_3m": {
+      "mean_return": 0.03181,
+      "std_return": 0.09498,
+      "sample_count": 1170
+    },
+    "3_6m": {
+      "mean_return": 0.0875,
+      "std_return": 0.15543,
+      "sample_count": 1120
+    },
+    "6_12m": {
+      "mean_return": 0.21164,
+      "std_return": 0.25502,
+      "sample_count": 1030
+    },
+    "1_3y": {
+      "mean_return": 0.44942,
+      "std_return": 0.32416,
+      "sample_count": 835
+    }
+  }
+}
